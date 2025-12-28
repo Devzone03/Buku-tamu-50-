@@ -1,23 +1,33 @@
 <?php
   include "service/database.php";
+  session_start();
+
+  $login_message = "";
+
+  if(isset($_SESSION["is_login"])) {
+    header("location: dashboard.php");
+  }
 
   if (isset($_POST['Login'])) {
       $username=$_POST['username'];
       $password=$_POST['password'];
+      $hash_password = hash('sha256', $password);
 
-      $sql = "SELECT * FROM users WHERE username='$username' AND password='$password'";
+      $sql = "SELECT * FROM users WHERE username='$username' AND password='$hash_password'";
       
       $result = $db->query($sql);
 
       if($result->num_rows > 0) {
-          echo "datanya ada";
-      }else {
-          echo  "akun tidak ditemukan";
-      }
+          $data = $result->fetch_assoc();
+          $_SESSION["username"] = $data["username"];
+          $_SESSION["is_login"] = true;
 
-      echo $username;
-      echo " ";
-      echo $password;
+          header("location: dashboard.php");
+
+      }else {
+          $login_message = "akun tidak ditemukan";
+      }
+      $db->close();
   } 
 ?>
 
@@ -32,6 +42,8 @@
 <body>
     <?php include "layout/header.html" ?>
   <h3>Masuk Akun</h3>
+  <i><?= $login_message ?></i>
+
   <form action="Login.php" method="POST">
     <input type="text" placeholder="username" name="username"/>
     <input type="password" placeholder="password" name="password"/>
